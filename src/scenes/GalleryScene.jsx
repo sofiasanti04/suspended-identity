@@ -16,8 +16,7 @@ import {
 } from "@react-three/postprocessing";
 
 
-import { useRef, useState, useEffect } from "react";
-
+import { useRef, useState } from "react";
 import useResponsive from "../hooks/useResponsive";
 
 import ExhibitionPedestal from "../components/ExhibitionPedestal";
@@ -446,37 +445,13 @@ export default function GalleryScene({
   "FA-008",
 ];
 
-const [loadedSculptures, setLoadedSculptures] = useState([]);
-  const {
+const [loadedSculptures, setLoadedSculptures] = useState(SCULPTURE_LOAD_ORDER);  const {
   isMobile,
   isTablet,
   isDesktop,
   isPortrait,
   isLandscape,
 } = useResponsive();
-
-useEffect(() => {
-  let cancelled = false;
-
-  const loadSculpturesSequentially = async () => {
-    for (const code of SCULPTURE_LOAD_ORDER) {
-      if (cancelled) return;
-
-      setLoadedSculptures((current) => {
-        if (current.includes(code)) return current;
-        return [...current, code];
-      });
-
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-    }
-  };
-
-  loadSculpturesSequentially();
-
-  return () => {
-    cancelled = true;
-  };
-}, []);
 
 let cameraSettings = {
   position: [0, 1.55, 22],
@@ -725,12 +700,12 @@ console.log({
         </div>
 
         <nav aria-label="Gallery menu" style={{ display: "flex", flexDirection: "column" }}>
-          {["CUSTOM BUSTS", "ABOUT", "INSTAGRAM"].map((item) => (
+          {["CUSTOM SCULPTURES", "ABOUT", "INSTAGRAM"].map((item) => (
             <button
               key={item}
               type="button"
               onClick={
-              item === "CUSTOM BUSTS"
+              item === "CUSTOM SCULPTURES"
               ? onOpenCustomBusts
               : item === "ABOUT"
               ? onOpenAbout
