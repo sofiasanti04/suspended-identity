@@ -17,6 +17,7 @@ import {
 
 
 import { useRef, useState } from "react";
+
 import useResponsive from "../hooks/useResponsive";
 
 import ExhibitionPedestal from "../components/ExhibitionPedestal";
