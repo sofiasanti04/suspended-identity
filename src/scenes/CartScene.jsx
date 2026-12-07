@@ -3,57 +3,40 @@ export default function CartScene({
   cart = [],
   onReturn,
   onRemoveItem,
+  onContinue,
 }) {
-  const photoItems = cart.filter(
-  (item) => item.type === "photo"
-);
-
-const photoCount = photoItems.length;
-
-const subtotal = cart.reduce(
-  (sum, item) => sum + Number(item.price || 0),
-  0
-);
-
-const photoSubtotal = photoItems.reduce(
-  (sum, item) => sum + Number(item.price || 0),
-  0
-);
-
-const discountRate =
-  photoCount >= 4 ? 0.15 :
-  photoCount === 3 ? 0.10 :
-  photoCount === 2 ? 0.05 :
-  0;
-
-const discount = Math.round(
-  photoSubtotal * discountRate * 100
-) / 100;
-
-const total = subtotal - discount;
+  const getFinishLabel = (finish) => {
+    switch (finish) {
+      case "mounted":
+        return "Mounted on Rigid Panel";
+      case "custom-framing":
+        return "Custom Framing";
+      default:
+        return "Unmounted Fine Art Print";
+    }
+  };
 
   return (
     <main
-  style={{
-    width: "100%",
-    height: "100dvh",
-    overflowY: "auto",
-    overflowX: "hidden",
-    WebkitOverflowScrolling: "touch",
-    background: "#02050c",
-    color: "#e8e4dc",
-    padding: "clamp(28px, 6vw, 80px)",
-    boxSizing: "border-box",
-    fontFamily: "Inter, sans-serif",
-  }}
->
+      style={{
+        width: "100%",
+        minHeight: "100dvh",
+        overflowY: "auto",
+        overflowX: "hidden",
+        background: "#02050c",
+        color: "#e8e4dc",
+        padding: "clamp(28px, 6vw, 80px)",
+        boxSizing: "border-box",
+        fontFamily: "Inter, sans-serif",
+      }}
+    >
       <button
         onClick={onReturn}
         style={{
           background: "transparent",
           border: "none",
           color: "rgba(255,255,255,.7)",
-          fontSize: "1rem",
+          fontSize: ".9rem",
           cursor: "pointer",
           letterSpacing: ".12rem",
           marginBottom: "3rem",
@@ -65,23 +48,37 @@ const total = subtotal - discount;
       <h1
         style={{
           fontFamily: "Cormorant Garamond",
-          fontSize: "3.5rem",
+          fontSize: "clamp(2.5rem, 5vw, 3.5rem)",
           fontWeight: 400,
-          marginBottom: "3rem",
+          marginBottom: "1rem",
         }}
       >
-        YOUR SELECTION
+        QUOTE REQUEST LIST
       </h1>
+
+      <p
+        style={{
+          color: "#aaa",
+          lineHeight: 1.8,
+          maxWidth: "650px",
+          marginBottom: "3.5rem",
+        }}
+      >
+        Review the artworks you would like to enquire about.
+        Your final quotation will be prepared individually,
+        according to your selected finishes and delivery
+        destination.
+      </p>
 
       {cart.length === 0 ? (
         <p
           style={{
             color: "#999",
-            fontSize: "1.1rem",
+            fontSize: "1.05rem",
             lineHeight: 1.8,
           }}
         >
-          Your cart is currently empty.
+          Your quote request list is currently empty.
         </p>
       ) : (
         <>
@@ -89,7 +86,7 @@ const total = subtotal - discount;
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "2rem",
+              gap: "2.5rem",
             }}
           >
             {cart.map((item) => (
@@ -97,9 +94,9 @@ const total = subtotal - discount;
                 key={item.id}
                 style={{
                   display: "flex",
-                  alignItems: "center",
+                  alignItems: "flex-start",
                   gap: "2rem",
-                  paddingBottom: "2rem",
+                  paddingBottom: "2.5rem",
                   borderBottom:
                     "1px solid rgba(255,255,255,.15)",
                   flexWrap: "wrap",
@@ -109,35 +106,57 @@ const total = subtotal - discount;
                   src={item.image}
                   alt={item.title}
                   style={{
-                    width: "150px",
-                    height: "120px",
+                    width: "clamp(120px, 22vw, 190px)",
+                    height: "150px",
                     objectFit: "contain",
                     background: "#000",
                   }}
                 />
 
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: "220px" }}>
                   <h2
                     style={{
                       fontFamily: "Cormorant Garamond",
-                      fontSize: "1.7rem",
+                      fontSize: "1.8rem",
                       fontWeight: 400,
-                      margin: "0 0 .7rem",
+                      margin: "0 0 1.2rem",
                     }}
                   >
                     {item.title}
                   </h2>
 
-                  <p style={{ color: "#aaa" }}>
-                    {item.size}
+                  <p style={{ color: "#aaa", margin: ".5rem 0" }}>
+                    SIZE — {item.size}
                   </p>
 
-                  <p>€ {item.price}</p>
+                  <p style={{ color: "#aaa", margin: ".5rem 0" }}>
+                    BASE PRINT PRICE — €{item.price}
+                  </p>
+
+                  <p
+                    style={{
+                      color: "#aaa",
+                      margin: ".5rem 0",
+                      lineHeight: 1.7,
+                    }}
+                  >
+                    PAPER — Canson Infinity Baryta Prestige II
+                    <br />
+                    Smooth Baryta · Pure White · 340 gsm
+                  </p>
+
+                  <p
+                    style={{
+                      color: "#c8bda8",
+                      margin: "1.2rem 0 .5rem",
+                      letterSpacing: ".04rem",
+                    }}
+                  >
+                    FINISH — {getFinishLabel(item.finish)}
+                  </p>
 
                   <button
-                    onClick={() =>
-                      onRemoveItem(item.id)
-                    }
+                    onClick={() => onRemoveItem(item.id)}
                     style={{
                       background: "transparent",
                       border: "none",
@@ -145,9 +164,11 @@ const total = subtotal - discount;
                       textDecoration: "underline",
                       cursor: "pointer",
                       padding: 0,
+                      marginTop: "1rem",
+                      letterSpacing: ".08rem",
                     }}
                   >
-                    REMOVE
+                    REMOVE ARTWORK
                   </button>
                 </div>
               </div>
@@ -155,71 +176,41 @@ const total = subtotal - discount;
           </div>
 
           <div
-  style={{
-    marginTop: "3rem",
-    paddingTop: "2rem",
-    borderTop: "1px solid rgba(255,255,255,.25)",
-    maxWidth: "420px",
-    marginLeft: "auto",
-  }}
->
-  {photoCount >= 2 && (
-    <div style={{ marginBottom: "2rem", textAlign: "left" }}>
-      <p
-        style={{
-          fontFamily: "Cormorant Garamond",
-          fontSize: "1.5rem",
-          marginBottom: ".5rem",
-        }}
-      >
-        A SPECIAL CONSIDERATION
-      </p>
+            style={{
+              maxWidth: "650px",
+              marginLeft: "auto",
+              marginTop: "3rem",
+            }}
+          >
+            <p
+              style={{
+                color: "#aaa",
+                lineHeight: 1.8,
+                marginBottom: "2rem",
+              }}
+            >
+              Shipping and packaging costs are calculated
+              separately according to the delivery destination
+              and included in your final quotation.
+            </p>
 
-      <p style={{ color: "#aaa", lineHeight: 1.7 }}>
-        A special consideration for collectors acquiring
-        multiple photographic prints.
-      </p>
-    </div>
-  )}
-
-  <div style={{ display: "flex", justifyContent: "space-between" }}>
-    <p style={{ color: "#aaa" }}>SUBTOTAL</p>
-    <p>€ {subtotal.toFixed(2)}</p>
-  </div>
-
-  {discount > 0 && (
-    <div style={{ display: "flex", justifyContent: "space-between" }}>
-      <p style={{ color: "#aaa" }}>
-        COLLECTOR'S CONSIDERATION ({discountRate * 100}%)
-      </p>
-      <p style={{ color: "#c8bda8" }}>
-        − € {discount.toFixed(2)}
-      </p>
-    </div>
-  )}
-
-  <div
-    style={{
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      borderTop: "1px solid rgba(255,255,255,.15)",
-      marginTop: "1.5rem",
-      paddingTop: "1rem",
-    }}
-  >
-    <p style={{ letterSpacing: ".15rem" }}>TOTAL</p>
-
-    <p
-      style={{
-        fontFamily: "Cormorant Garamond",
-        fontSize: "2.5rem",
-        margin: 0,
-      }}
-    >
-      € {total.toFixed(2)}
-    </p>
-  </div>
+            {onContinue && (
+              <button
+                onClick={onContinue}
+                style={{
+                  width: "100%",
+                  padding: "1.2rem",
+                  background: "transparent",
+                  border: "1px solid rgba(255,255,255,.4)",
+                  color: "#e8e4dc",
+                  cursor: "pointer",
+                  letterSpacing: ".12rem",
+                  fontSize: ".85rem",
+                }}
+              >
+                CONTINUE TO CONTACT & SHIPPING DETAILS
+              </button>
+            )}
           </div>
         </>
       )}

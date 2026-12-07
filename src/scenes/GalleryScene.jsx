@@ -16,7 +16,7 @@ import {
 } from "@react-three/postprocessing";
 
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 
 import useResponsive from "../hooks/useResponsive";
 
@@ -429,12 +429,21 @@ export default function GalleryScene({
   onOpenFavorites,
   favoritesCount = 0,
   onOpenCart,
-  cartCount = 0,
+    cartCount = 0,
+  openMenuOnMount = false,
+  onMenuOpened,
 }) {
 
 
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(openMenuOnMount);
+
+useEffect(() => {
+  if (openMenuOnMount) {
+    onMenuOpened?.();
+  }
+}, [openMenuOnMount]);
+
   const SCULPTURE_LOAD_ORDER = [
   "FA-001",
   "FA-002",
@@ -526,11 +535,21 @@ console.log({
         type="button"
         aria-label={`Open cart (${cartCount})`}
         onClick={onOpenCart}
+        onMouseEnter={(e) => {
+  e.currentTarget.style.color = "#ffffff";
+  e.currentTarget.style.borderColor = "rgba(255,255,255,0.9)";
+  e.currentTarget.style.background = "rgba(255,255,255,0.08)";
+}}
+onMouseLeave={(e) => {
+  e.currentTarget.style.color = "rgba(255,255,255,0.9)";
+  e.currentTarget.style.borderColor = "rgba(255,255,255,0.22)";
+  e.currentTarget.style.background = "rgba(2,5,12,0.55)";
+}}
         style={{
           position: "fixed",
           zIndex: 1001,
           top: isMobile ? "20px" : "80px",
-          right: isMobile ? "132px" : "192px",
+          right: isMobile ? "216px" : "332px",
           width: "46px",
           height: "46px",
           padding: 0,
@@ -580,11 +599,21 @@ console.log({
         type="button"
         aria-label={`Open favorites (${favoritesCount})`}
         onClick={onOpenFavorites}
+        onMouseEnter={(e) => {
+  e.currentTarget.style.color = "#ffffff";
+  e.currentTarget.style.borderColor = "rgba(255,255,255,0.9)";
+  e.currentTarget.style.background = "rgba(255,255,255,0.08)";
+}}
+onMouseLeave={(e) => {
+  e.currentTarget.style.color = "rgba(255,255,255,0.9)";
+  e.currentTarget.style.borderColor = "rgba(255,255,255,0.22)";
+  e.currentTarget.style.background = "rgba(2,5,12,0.55)";
+}}
         style={{
           position: "fixed",
           zIndex: 1001,
           top: isMobile ? "20px" : "80px",
-          right: isMobile ? "76px" : "136px",
+          right: isMobile ? "160px" : "276px",
           width: "46px",
           height: "46px",
           padding: 0,
@@ -628,160 +657,255 @@ console.log({
       style={{
         position: "fixed",
         top: isMobile ? "20px" : "80px",
-        right: isMobile ? "20px" : "80px",
+        right: isMobile ? "50px" : "110px",
         zIndex: 1000,
       }}
     >
-      <button
+            <button
         type="button"
         aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+        onMouseEnter={(e) => {
+  e.currentTarget.style.color = "#ffffff";
+  e.currentTarget.style.borderColor = "rgba(255,255,255,0.9)";
+  e.currentTarget.style.background = "rgba(255,255,255,0.08)";
+}}
+onMouseLeave={(e) => {
+  e.currentTarget.style.color = "rgba(255,255,255,0.9)";
+  e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)";
+  e.currentTarget.style.background = "rgba(2,5,12,0.35)";
+}}
         aria-expanded={isMenuOpen}
         onClick={() => setIsMenuOpen((open) => !open)}
         style={{
-          width: "46px",
+          width: isMobile ? "76px" : "88px",
           height: "46px",
           padding: 0,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "rgba(2,5,12,0.55)",
-          border: "1px solid rgba(255,255,255,0.22)",
-          borderRadius: "50%",
+          background: "rgba(2,5,12,0.35)",
+          border: "1px solid rgba(255,255,255,0.3)",
+          borderRadius: "3px",
           color: "rgba(255,255,255,0.9)",
           cursor: "pointer",
           backdropFilter: "blur(10px)",
           WebkitBackdropFilter: "blur(10px)",
+          fontFamily: "inherit",
+          fontSize: "0.68rem",
+          letterSpacing: "0.18rem",
+          fontWeight: 400,
         }}
       >
-        <span
+        MENU
+      </button>
+
+      
+      {/* FULLSCREEN MENU OVERLAY */}
+      <div
+        onClick={() => setIsMenuOpen(false)}
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 1000,
+          background: "rgba(3,4,6,0.58)",
+          backdropFilter: "blur(3px)",
+          WebkitBackdropFilter: "blur(3px)",
+          opacity: isMenuOpen ? 1 : 0,
+          visibility: isMenuOpen ? "visible" : "hidden",
+          transition: "opacity 0.6s ease, visibility 0.6s",
+        }}
+      />
+
+      {/* CENTERED MENU CONTENT */}
+      <div
+  onClick={() => setIsMenuOpen(false)}
+  style={{
+    position: "fixed",
+    inset: 0,
+    zIndex: 1001,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    pointerEvents: isMenuOpen ? "auto" : "none",
+    visibility: isMenuOpen ? "visible" : "hidden",
+    overflowY: "auto",
+    overflowX: "hidden",
+    WebkitOverflowScrolling: "touch",
+    boxSizing: "border-box",
+    padding: "90px 20px 40px",
+  }}
+>
+          <button
+          type="button"
+          aria-label="Close menu"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsMenuOpen(false);
+          }}
+          onMouseEnter={(e) => {
+  e.currentTarget.style.color = "#ffffff";
+  e.currentTarget.style.borderColor = "rgba(255,255,255,0.9)";
+  e.currentTarget.style.background = "rgba(255,255,255,0.08)";
+}}
+onMouseLeave={(e) => {
+  e.currentTarget.style.color = "rgba(255,255,255,0.9)";
+  e.currentTarget.style.borderColor = "rgba(255,255,255,0.3)";
+  e.currentTarget.style.background = "rgba(2,5,12,0.35)";
+}}
+          style={{
+            position: "fixed",
+            top: isMobile ? "55px" : "130px",
+            left: isMobile ? "60px" : "200px",
+            zIndex: 1002,
+            width: "46px",
+            height: "46px",
+            padding: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "rgba(2,5,12,0.35)",
+            border: "1px solid rgba(255,255,255,0.3)",
+            borderRadius: "3px",
+            color: "rgba(255,255,255,0.9)",
+            cursor: "pointer",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+          }}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <nav
+          aria-label="Gallery menu"
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "5px",
-            width: "16px",
+            alignItems: "center",
+            gap: isMobile ? "27px" : "34px",
+            flexShrink: 0,
           }}
         >
-          <span style={{ display: "block", width: "100%", height: "1px", background: "currentColor" }} />
-          <span style={{ display: "block", width: "100%", height: "1px", background: "currentColor" }} />
-          <span style={{ display: "block", width: "100%", height: "1px", background: "currentColor" }} />
-        </span>
-      </button>
+          {["CUSTOM SCULPTURES", "ABOUT", "INSTAGRAM"].map(
+            (item, index) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
 
-      <div
-        style={{
-          position: "absolute",
-          top: "58px",
-          right: 0,
-          width: isMobile ? "min(290px, calc(100vw - 40px))" : "310px",
-          padding: "30px 28px 28px",
-          maxHeight: isMobile ? "calc(100dvh - 100px)" : "none",
-          overflowY: isMobile ? "auto" : "visible",
-          boxSizing: "border-box",
-          background: "rgba(2,5,12,0.96)",
-          border: "1px solid rgba(255,255,255,0.16)",
-          boxShadow: "0 24px 70px rgba(0,0,0,0.45)",
-          backdropFilter: "blur(18px)",
-          WebkitBackdropFilter: "blur(18px)",
-          opacity: isMenuOpen ? 1 : 0,
-          visibility: isMenuOpen ? "visible" : "hidden",
-          transform: isMenuOpen ? "translateY(0)" : "translateY(-10px)",
-          pointerEvents: isMenuOpen ? "auto" : "none",
-          transition: "opacity 0.28s ease, transform 0.28s ease, visibility 0.28s ease",
-        }}
-      >
-        <div
-          style={{
-            color: "rgba(255,255,255,0.5)",
-            fontSize: "0.65rem",
-            letterSpacing: "0.32rem",
-            marginBottom: "24px",
-          }}
-        >
-          MENU
-        </div>
-
-        <nav aria-label="Gallery menu" style={{ display: "flex", flexDirection: "column" }}>
-          {["CUSTOM SCULPTURES", "ABOUT", "INSTAGRAM"].map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={
-              item === "CUSTOM SCULPTURES"
-              ? onOpenCustomBusts
-              : item === "ABOUT"
-              ? onOpenAbout
-              : item === "INSTAGRAM"
-              ? () =>
-              window.open(
-             "https://www.instagram.com/suspendedidentity/",
-             "_blank",
-             "noopener,noreferrer"
-             )
-            : undefined
-            }
-              style={{
-                padding: "12px 0",
-                textAlign: "left",
-                background: "transparent",
-                border: "none",
-                color: "rgba(255,255,255,0.9)",
-                fontFamily: "inherit",
-                fontSize: "0.76rem",
-                letterSpacing: "0.17rem",
-                cursor: "pointer",
-              }}
-            >
-              {item}
-            </button>
-          ))}
+                  if (item === "CUSTOM SCULPTURES") {
+                    onOpenCustomBusts();
+                  } else if (item === "ABOUT") {
+                    onOpenAbout();
+                  } else if (item === "INSTAGRAM") {
+                    window.open(
+                      "https://www.instagram.com/suspendedidentity/",
+                      "_blank",
+                      "noopener,noreferrer"
+                    );
+                  }
+                }}
+                onMouseEnter={(e) => {
+  e.currentTarget.style.color = "#ffffff";
+  e.currentTarget.style.textShadow =
+    "0 0 8px rgba(255,255,255,0.8), 0 0 18px rgba(255,255,255,0.4)";
+}}
+onMouseLeave={(e) => {
+  e.currentTarget.style.color = "#ffffff";
+  e.currentTarget.style.textShadow =
+    "0 1px 8px rgba(0,0,0,0.9), 0 0 12px rgba(255,255,255,0.12)";
+}}
+                style={{
+                  padding: "8px 12px",
+                  background: "transparent",
+                  border: "none",
+                  color: "#ffffff",
+                  textShadow: "0 1px 8px rgba(0,0,0,0.9), 0 0 12px rgba(255,255,255,0.12)",
+                  fontFamily: "inherit",
+                  fontSize: isMobile ? "0.78rem" : "0.9rem",
+                  letterSpacing: "0.24rem",
+                  cursor: "pointer",
+                  opacity: isMenuOpen ? 1 : 0,
+                  transform: isMenuOpen
+                    ? "translateY(0)"
+                    : "translateY(18px)",
+                  transition: `opacity 0.65s ease ${index * 0.14}s, transform 0.65s ease ${index * 0.14}s`,
+                }}
+              >
+                {item}
+              </button>
+            )
+          )}
 
           <div
-            aria-hidden="true"
             style={{
+              width: "90px",
               height: "1px",
-              width: "100%",
-              margin: "18px 0 12px",
-              background: "rgba(255,255,255,0.14)",
+              margin: "15px 0 5px",
+              background: "rgba(255,255,255,0.35)",
             }}
           />
 
-          {["PRIVACY POLICY", "TERMS & CONDITIONS", "COPYRIGHT"].map((item) => (
-  <button
-    key={item}
-    type="button"
-    onClick={
-  item === "PRIVACY POLICY"
-    ? () => {
-        setIsMenuOpen(false);
-        onOpenPrivacyPolicy();
-      }
-    : item === "TERMS & CONDITIONS"
-    ? () => {
-        setIsMenuOpen(false);
-        onOpenTermsConditions();
-      }
-    : item === "COPYRIGHT"
-    ? () => {
-        setIsMenuOpen(false);
-        onOpenCopyright();
-      }
-    : undefined
-}
-    style={{
-      padding: "10px 0",
-      textAlign: "left",
-      background: "transparent",
-      border: "none",
-      color: "rgba(255,255,255,0.62)",
-      fontFamily: "inherit",
-      fontSize: "0.68rem",
-      letterSpacing: "0.13rem",
-      cursor: "pointer",
-    }}
-  >
-    {item}
-  </button>
-))}
+          {["PRIVACY POLICY", "TERMS & CONDITIONS", "COPYRIGHT"].map(
+            (item, index) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+
+                  if (item === "PRIVACY POLICY") {
+                    onOpenPrivacyPolicy();
+                  } else if (item === "TERMS & CONDITIONS") {
+                    onOpenTermsConditions();
+                  } else if (item === "COPYRIGHT") {
+                    onOpenCopyright();
+                  }
+                }}
+                onMouseEnter={(e) => {
+  e.currentTarget.style.color = "#ffffff";
+  e.currentTarget.style.textShadow =
+    "0 0 8px rgba(255,255,255,0.8), 0 0 18px rgba(255,255,255,0.4)";
+}}
+onMouseLeave={(e) => {
+  e.currentTarget.style.color = "#ffffff";
+  e.currentTarget.style.textShadow =
+    "0 1px 8px rgba(0,0,0,0.9), 0 0 12px rgba(255,255,255,0.12)";
+}}
+                style={{
+                  padding: "6px 12px",
+                  background: "transparent",
+                  border: "none",
+                  color: "#ffffff",
+                  textShadow: "0 1px 8px rgba(0,0,0,0.9), 0 0 12px rgba(255,255,255,0.12)",
+                  fontFamily: "inherit",
+                  fontSize: isMobile ? "0.62rem" : "0.68rem",
+                  letterSpacing: "0.18rem",
+                  cursor: "pointer",
+                  opacity: isMenuOpen ? 1 : 0,
+                  transform: isMenuOpen
+                    ? "translateY(0)"
+                    : "translateY(18px)",
+                  transition: `opacity 0.65s ease ${(index + 3) * 0.14}s, transform 0.65s ease ${(index + 3) * 0.14}s`,
+                }}
+              >
+                {item}
+              </button>
+            )
+          )}
         </nav>
       </div>
     </div>

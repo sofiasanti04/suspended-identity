@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { flushSync } from "react-dom";
 import "./style.css";
 
 import GalleryScene from "./scenes/GalleryScene";
@@ -14,10 +15,14 @@ import SculptureScene from "./scenes/SculptureScene";
 import GalleryArchiveScene from "./scenes/GalleryArchiveScene";
 import FavoritesScene from "./scenes/FavoritesScene";
 import CartScene from "./scenes/CartScene";
+import QuoteRequestScene from "./scenes/QuoteRequestScene";
+import QuoteConfirmationScene from "./scenes/QuoteConfirmationScene";
 import RotatePhone from "./components/RotatePhone";
 
 function App() {
   const [scene, setScene] = useState("landing");
+  const [reopenMenuOnReturn, setReopenMenuOnReturn] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const [selectedBust, setSelectedBust] = useState(null);
   const [favorites, setFavorites] = useState(() => {
   try {
@@ -34,11 +39,62 @@ const [cart, setCart] = useState(() => {
     return [];
   }
 });
+const [quoteDetails, setQuoteDetails] = useState({});
+const [submittedQuoteItems, setSubmittedQuoteItems] = useState([]);
+const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
+
+const submitQuoteRequest = async (details) => {
+  if (isSubmittingQuote) return;
+
+  setIsSubmittingQuote(true);
+
+  try {
+    const response = await fetch("/api/submit-quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cart, details }),
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "The request could not be sent. Please try again."
+      );
+    }
+
+    setQuoteDetails(details);
+    setSubmittedQuoteItems(cart);
+    setCart([]);
+    setScene("quote-confirmation");
+  } catch (error) {
+    console.error("Quote request error:", error);
+    window.alert(
+      error.message || "An error occurred while sending your request. Please try again."
+    );
+  } finally {
+    setIsSubmittingQuote(false);
+  }
+};
   const [isMobile, setIsMobile] = useState(false);
   const [isPortrait, setIsPortrait] = useState(
   window.matchMedia("(orientation: portrait)").matches
 );
 const [isInstagram, setIsInstagram] = useState(false);
+const transitionTo = (nextScene) => {
+  if (document.startViewTransition) {
+    document.startViewTransition(() => {
+      setScene(nextScene);
+    });
+  } else {
+    setScene(nextScene);
+  }
+};
+
+const returnToGalleryWithMenu = () => {
+  setReopenMenuOnReturn(true);
+  setScene("gallery");
+};
 
 useEffect(() => {
   localStorage.setItem(
@@ -359,15 +415,32 @@ if (scene === "gallery-loading") {
     setSelectedBust(bustName);
     setScene("archive");
   }}
-  onOpenCustomBusts={() => setScene("custom-busts")}
-  onOpenAbout={() => setScene("about")}
-  onOpenPrivacyPolicy={() => setScene("privacy-policy")}
-  onOpenTermsConditions={() => setScene("terms-conditions")}
-  onOpenCopyright={() => setScene("copyright")}
+      onOpenCustomBusts={() => {
+      setReopenMenuOnReturn(true);
+      transitionTo("custom-busts");
+    }}
+    onOpenAbout={() => {
+      setReopenMenuOnReturn(true);
+      transitionTo("about");
+    }}
+    onOpenPrivacyPolicy={() => {
+      setReopenMenuOnReturn(true);
+      transitionTo("privacy-policy");
+    }}
+    onOpenTermsConditions={() => {
+      setReopenMenuOnReturn(true);
+      transitionTo("terms-conditions");
+    }}
+    onOpenCopyright={() => {
+      setReopenMenuOnReturn(true);
+      transitionTo("copyright");
+    }}
   onOpenFavorites={() => setScene("favorites")}
   favoritesCount={favorites.length}
   onOpenCart={() => setScene("cart")}
   cartCount={cart.length}
+  openMenuOnMount={reopenMenuOnReturn}
+onMenuOpened={() => setReopenMenuOnReturn(false)}
 />
   );
 }
@@ -375,7 +448,7 @@ if (scene === "gallery-loading") {
 if (scene === "custom-busts") {
   return (
     <CustomBustsScene
-      onReturn={() => setScene("gallery")}
+      onReturn={returnToGalleryWithMenu}
     />
   );
 }
@@ -383,7 +456,7 @@ if (scene === "custom-busts") {
 if (scene === "about") {
   return (
     <AboutScene
-      onReturn={() => setScene("gallery")}
+     onReturn={returnToGalleryWithMenu}
     />
   );
 }
@@ -391,7 +464,7 @@ if (scene === "about") {
 if (scene === "privacy-policy") {
   return (
     <PrivacyPolicyScene
-      onReturn={() => setScene("gallery")}
+     onReturn={returnToGalleryWithMenu}
     />
   );
 }
@@ -399,7 +472,7 @@ if (scene === "privacy-policy") {
 if (scene === "terms-conditions") {
   return (
     <TermsConditionsScene
-      onReturn={() => setScene("gallery")}
+      onReturn={returnToGalleryWithMenu}
     />
   );
 }
@@ -407,7 +480,7 @@ if (scene === "terms-conditions") {
 if (scene === "copyright") {
   return (
     <CopyrightScene
-      onReturn={() => setScene("gallery")}
+     onReturn={returnToGalleryWithMenu}
     />
   );
 }
@@ -422,6 +495,31 @@ if (scene === "cart") {
       cart={cart}
       onReturn={() => setScene("gallery")}
       onRemoveItem={removeFromCart}
+      onContinue={() => setScene("quote-request")}
+    />
+  );
+}
+
+/* ===================== */
+/* QUOTE REQUEST DETAILS */
+/* ===================== */
+
+if (scene === "quote-request") {
+  return (
+    <QuoteRequestScene
+      cart={cart}
+      onReturn={() => setScene("cart")}
+      onSubmit={submitQuoteRequest}
+    />
+  );
+}
+
+if (scene === "quote-confirmation") {
+  return (
+    <QuoteConfirmationScene
+      cart={submittedQuoteItems}
+      details={quoteDetails}
+      onReturn={() => setScene("gallery")}
     />
   );
 }

@@ -659,7 +659,11 @@ const {
   const photographsList = photographs[selectedBust] || [];
 
 const currentPhoto = photographsList[currentImage];
+
 const [selectedSize, setSelectedSize] = useState(0);
+
+const [selectedFinish, setSelectedFinish] = useState("unmounted");
+
 const [addedToCart, setAddedToCart] = useState(false);
 
   const images = photographsList.map((photo) => photo.image);
@@ -865,9 +869,197 @@ if (showExplore) {
             >
               PAPER
             </p>
-            <p style={{ color: "#aaa" }}>
-              Paper type to be confirmed.
+            <div style={{ color: "#aaa", lineHeight: 1.7 }}>
+  <p style={{ margin: "0 0 .5rem 0", color: "#ddd" }}>
+    Canson Infinity Baryta Prestige II
+  </p>
+
+  <p style={{ margin: "0 0 .75rem 0" }}>
+    Smooth Baryta · Pure White · 340 gsm
+  </p>
+
+  <p>
+    A premium Fine Art baryta photographic paper, selected for its
+    smooth surface, pure white tone and distinctive print quality.
+  </p>
+
+  <p>
+    All photographic prints are produced on this carefully selected
+    paper, ensuring consistency across the collection.
+  </p>
+</div>
+          </div>
+
+          {/* CHOOSE YOUR FINISH */}
+
+          <div
+            style={{
+              marginTop: "2rem",
+              borderTop: "1px solid rgba(255,255,255,.15)",
+              paddingTop: "1.5rem",
+            }}
+          >
+            <p
+              style={{
+                fontFamily: "Cormorant Garamond",
+                fontSize: "1.3rem",
+                margin: 0,
+              }}
+            >
+              03 — CHOOSE YOUR FINISH
             </p>
+
+            {/* OPTION 01 — UNMOUNTED */}
+
+            <button
+              onClick={() => setSelectedFinish("unmounted")}
+              style={{
+                width: "100%",
+                marginTop: "1rem",
+                padding: "1rem",
+                textAlign: "left",
+                background:
+                  selectedFinish === "unmounted"
+                    ? "rgba(255,255,255,.07)"
+                    : "transparent",
+                border:
+                  selectedFinish === "unmounted"
+                    ? "1px solid rgba(255,255,255,.55)"
+                    : "1px solid rgba(255,255,255,.15)",
+                color: "white",
+                cursor: "pointer",
+                font: "inherit",
+              }}
+            >
+              <p style={{ margin: 0 }}>
+                {selectedFinish === "unmounted" ? "✓ " : ""}
+                OPTION 01 — UNMOUNTED FINE ART PRINT
+              </p>
+
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                The photograph is printed on Canson Infinity Fine Art paper
+                and supplied unmounted and unframed. The print is delivered
+                as a standalone photographic artwork, without a rigid
+                backing or frame.
+              </p>
+
+              <p style={{ marginBottom: 0, fontSize: ".8rem" }}>
+                Included in displayed print price
+              </p>
+            </button>
+
+            {/* OPTION 02 — MOUNTED */}
+
+            <button
+              onClick={() => setSelectedFinish("mounted")}
+              style={{
+                width: "100%",
+                marginTop: ".75rem",
+                padding: "1rem",
+                textAlign: "left",
+                background:
+                  selectedFinish === "mounted"
+                    ? "rgba(255,255,255,.07)"
+                    : "transparent",
+                border:
+                  selectedFinish === "mounted"
+                    ? "1px solid rgba(255,255,255,.55)"
+                    : "1px solid rgba(255,255,255,.15)",
+                color: "white",
+                cursor: "pointer",
+                font: "inherit",
+              }}
+            >
+              <p style={{ margin: 0 }}>
+                {selectedFinish === "mounted" ? "✓ " : ""}
+                OPTION 02 — MOUNTED ON RIGID PANEL
+              </p>
+
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                The Fine Art print can be mounted onto a rigid support,
+                creating a more structured and stable presentation.
+                This option is intended for collectors who prefer a
+                ready-to-display artwork without a traditional frame.
+              </p>
+
+              <p style={{ marginBottom: 0, fontSize: ".8rem" }}>
+                Additional cost — not included in print price
+              </p>
+            </button>
+
+            {/* OPTION 03 — CUSTOM FRAMING */}
+
+            <button
+              onClick={() => setSelectedFinish("custom-framing")}
+              style={{
+                width: "100%",
+                marginTop: ".75rem",
+                padding: "1rem",
+                textAlign: "left",
+                background:
+                  selectedFinish === "custom-framing"
+                    ? "rgba(255,255,255,.07)"
+                    : "transparent",
+                border:
+                  selectedFinish === "custom-framing"
+                    ? "1px solid rgba(255,255,255,.55)"
+                    : "1px solid rgba(255,255,255,.15)",
+                color: "white",
+                cursor: "pointer",
+                font: "inherit",
+              }}
+            >
+              <p style={{ margin: 0 }}>
+                {selectedFinish === "custom-framing" ? "✓ " : ""}
+                OPTION 03 — CUSTOM FRAMING
+              </p>
+
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                A frame developed specifically for the selected photograph,
+                in dialogue with the visual language and concept of the project.
+              </p>
+
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                Materials may include wood, epoxy resin, water-based resin,
+                wire or combinations of these materials.
+              </p>
+
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                Each frame is individually developed through a collaborative
+                process, taking into consideration the collector's personal
+                taste, aesthetic preferences and the characteristics of the
+                selected photograph.
+              </p>
+
+              <p style={{ color: "white" }}>01 — PERSONAL CONSULTATION</p>
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                A conversation to explore your ideas, preferences and the
+                relationship between the photograph and its frame.
+              </p>
+
+              <p style={{ color: "white" }}>02 — DESIGN DEVELOPMENT</p>
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                Dimensions, materials, colours and finishes are developed
+                specifically for the selected artwork.
+              </p>
+
+              <p style={{ color: "white" }}>03 — CREATION PROCESS</p>
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                You will receive updates throughout the development and
+                creation of your custom frame.
+              </p>
+
+              <p style={{ color: "white" }}>04 — INDIVIDUAL QUOTATION</p>
+              <p style={{ color: "#aaa", lineHeight: 1.7 }}>
+                Each project is quoted individually according to its
+                dimensions, materials, complexity and development time.
+                Consultation and updates are included in the process.
+              </p>
+
+              <p style={{ marginBottom: 0, fontSize: ".8rem" }}>
+                Additional cost — not included in print price
+              </p>
+            </button>
           </div>
 
           <p
@@ -892,6 +1084,7 @@ if (showExplore) {
                 image: currentPhoto.image,
                 size: currentPhoto.sizes[selectedSize].label,
                 price: currentPhoto.sizes[selectedSize].price,
+                finish: selectedFinish,
               });
 
               setAddedToCart(true);
@@ -1439,9 +1632,25 @@ if (showExplore) {
     PAPER
   </p>
 
-  <p style={{ color: "#aaa" }}>
-    Paper type to be confirmed.
+  <div style={{ color: "#aaa", lineHeight: 1.7 }}>
+  <p style={{ margin: "0 0 .5rem 0", color: "#ddd" }}>
+    Canson Infinity Baryta Prestige II
   </p>
+
+  <p style={{ margin: "0 0 .75rem 0" }}>
+    Smooth Baryta · Pure White · 340 gsm
+  </p>
+
+  <p>
+    A premium Fine Art baryta photographic paper, selected for its
+    smooth surface, pure white tone and distinctive print quality.
+  </p>
+
+  <p>
+    All photographic prints are produced on this carefully selected
+    paper, ensuring consistency across the collection.
+  </p>
+</div>
 </div>
 <p
   style={{
@@ -1972,9 +2181,25 @@ return (
       <p style={{ margin: 0, fontFamily: "Cormorant Garamond", fontSize: "1.3rem" }}>
         PAPER
       </p>
-      <p style={{ color: "#aaa" }}>
-        Paper type to be confirmed.
-      </p>
+      <div style={{ color: "#aaa", lineHeight: 1.7 }}>
+  <p style={{ margin: "0 0 .5rem 0", color: "#ddd" }}>
+    Canson Infinity Baryta Prestige II
+  </p>
+
+  <p style={{ margin: "0 0 .75rem 0" }}>
+    Smooth Baryta · Pure White · 340 gsm
+  </p>
+
+  <p>
+    A premium Fine Art baryta photographic paper, selected for its
+    smooth surface, pure white tone and distinctive print quality.
+  </p>
+
+  <p>
+    All photographic prints are produced on this carefully selected
+    paper, ensuring consistency across the collection.
+  </p>
+</div>
     </div>
 
     <p style={{ marginTop: "1.5rem", textAlign: "center", fontSize: "1.3rem", fontFamily: "Cormorant Garamond" }}>

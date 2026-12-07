@@ -126,6 +126,10 @@ export default function AboutScene({
             is formed, altered and sometimes suspended.
           </p>
 
+          <p>
+            For further information: sofisantiphoto@gmail.com .
+          </p>
+
         </div>
       </div>
     </main>
