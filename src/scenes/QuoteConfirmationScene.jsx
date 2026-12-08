@@ -19,6 +19,7 @@ export default function QuoteConfirmationScene({
     <main
       style={{
         width: "100%",
+        height: "100dvh",
         minHeight: "100dvh",
         background: "#02050c",
         color: "#e8e4dc",
@@ -26,6 +27,9 @@ export default function QuoteConfirmationScene({
         boxSizing: "border-box",
         fontFamily: "Inter, sans-serif",
         overflowY: "auto",
+        overflowX: "hidden",
+        WebkitOverflowScrolling: "touch",
+        overscrollBehaviorY: "contain",
       }}
     >
       <div
