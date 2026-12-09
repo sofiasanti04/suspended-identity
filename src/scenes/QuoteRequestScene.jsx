@@ -61,15 +61,20 @@ export default function QuoteRequestScene({
     <main
       style={{
         width: "100%",
+        position: "fixed",
+        inset: 0,
         height: "100dvh",
+        maxHeight: "100dvh",
         background: "#02050c",
         color: "#e8e4dc",
         padding: "clamp(28px, 6vw, 80px)",
         boxSizing: "border-box",
         fontFamily: "Inter, sans-serif",
-        overflowY: "auto",
+        overflowY: "scroll",
         overflowX: "hidden",
         WebkitOverflowScrolling: "touch",
+        touchAction: "pan-y",
+        overscrollBehaviorY: "contain",
       }}
     >
       <button

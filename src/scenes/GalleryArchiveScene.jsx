@@ -824,7 +824,7 @@ if (showExplore) {
               letterSpacing: ".08rem",
             }}
           >
-            PRINT SIZE
+            CHOOSE PRINT SIZE
           </p>
 
           <p style={{ color: "#aaa" }}>
@@ -906,7 +906,7 @@ if (showExplore) {
                 margin: 0,
               }}
             >
-              03 — CHOOSE YOUR FINISH
+            CHOOSE YOUR FINISH
             </p>
 
             {/* OPTION 01 — UNMOUNTED */}
@@ -1100,7 +1100,7 @@ if (showExplore) {
   style={{
     marginTop: "1rem",
     paddingTop: 0,
-    paddingBottom: "1rem",
+    paddingBottom: "0,5rem",
     lineHeight: 1.7,
   }}
 >
@@ -1113,98 +1113,6 @@ if (showExplore) {
   <p>3 prints — 10%</p>
   <p>4 or more prints — 15%</p>
 </div>
-
-          {/* CUSTOM FRAMING */}
-
-          <div
-            style={{
-              marginTop: "1.5rem",
-              borderTop: "1px solid rgba(255,255,255,.15)",
-              paddingTop: "1.5rem",
-            }}
-          >
-            <p
-              style={{
-                fontFamily: "Cormorant Garamond",
-                fontSize: "1.3rem",
-                margin: 0,
-              }}
-            >
-              CUSTOM FRAMING
-            </p>
-
-            <div style={{ color: "#aaa" }}>
-              <p>
-                A frame developed specifically for the selected photograph,
-                in dialogue with the visual language and concept of the project.
-              </p>
-
-              <p>
-                Materials may include wood, epoxy resin, water-based resin,
-                wire or combinations of these materials.
-              </p>
-
-              <p>
-                Each frame is individually developed through a collaborative
-                process, taking into consideration the collector's personal
-                taste, aesthetic preferences and the characteristics of the
-                selected photograph.
-              </p>
-
-              <p style={{ color: "white", marginTop: "1.5rem" }}>
-                01 — PERSONAL CONSULTATION
-              </p>
-              <p>
-                A conversation to explore your ideas, preferences and the
-                relationship between the photograph and its frame.
-              </p>
-
-              <p style={{ color: "white" }}>
-                02 — DESIGN DEVELOPMENT
-              </p>
-              <p>
-                Dimensions, materials, colours and finishes are developed
-                specifically for the selected artwork.
-              </p>
-
-              <p style={{ color: "white" }}>
-                03 — CREATION PROCESS
-              </p>
-              <p>
-                You will receive updates throughout the development and
-                creation of your custom frame.
-              </p>
-
-              <p style={{ color: "white" }}>
-                04 — INDIVIDUAL QUOTATION
-              </p>
-              <p>
-                Each project is quoted individually according to its
-                dimensions, materials, complexity and development time.
-                Consultation and updates are included in the process.
-              </p>
-            </div>
-
-            <button
-              style={{
-                ...buttonStyle,
-                width: "100%",
-                marginTop: "1rem",
-                fontSize: ".75rem",
-                lineHeight: 1.6,
-              }}
-              onClick={() =>
-                (window.location.href =
-                  `mailto:sofiasantiphoto@gmail.com?subject=${encodeURIComponent(
-                    `Custom Framing — ${currentPhoto.title}`
-                  )}&body=${encodeURIComponent(
-                    `Hello,\n\nI would like to discuss a custom frame for ${currentPhoto.title} and request a quotation.\n\nI would be happy to share my ideas and preferences.\n\nThank you.`
-                  )}`)
-              }
-            >
-              DISCUSS YOUR CUSTOM FRAME & REQUEST A QUOTE
-            </button>
-          </div>
 
           {/* ARTWORK SELECTION CONSULTATION */}
 
