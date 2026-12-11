@@ -18,22 +18,16 @@ export default function QuoteConfirmationScene({
   return (
     <main
       style={{
-        width: "100%",
         position: "fixed",
         inset: 0,
-        height: "100dvh",
-        maxHeight: "100dvh",
-        minHeight: "100dvh",
+        zIndex: 2000,
         background: "#02050c",
         color: "#e8e4dc",
         padding: "clamp(28px, 6vw, 80px)",
         boxSizing: "border-box",
         fontFamily: "Inter, sans-serif",
-        overflowY: "scroll",
-        overflowX: "hidden",
+        overflowY: "auto",
         WebkitOverflowScrolling: "touch",
-        touchAction: "pan-y",
-        overscrollBehaviorY: "contain",
       }}
     >
       <div
@@ -223,3 +217,4 @@ export default function QuoteConfirmationScene({
     </main>
   );
 }
+

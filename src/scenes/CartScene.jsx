@@ -19,10 +19,13 @@ export default function CartScene({
   return (
     <main
       style={{
-        width: "100%",
-        minHeight: "100dvh",
-        overflowY: "auto",
-        overflowX: "hidden",
+        position: "fixed",
+inset: 0,
+width: "100%",
+height: "100dvh",
+overflowY: "auto",
+overflowX: "hidden",
+WebkitOverflowScrolling: "touch",
         background: "#02050c",
         color: "#e8e4dc",
         padding: "clamp(28px, 6vw, 80px)",
