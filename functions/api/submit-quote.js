@@ -88,6 +88,18 @@ export async function onRequestPost({ request, env }) {
       }, 502);
     }
 
+    const savedRows = await databaseResponse.json();
+    const quoteRequestId = savedRows?.[0]?.id;
+
+    if (!quoteRequestId) {
+      console.error("Quote request saved, but its ID was not returned.");
+      return json({
+        success: false,
+        saved: true,
+        message: "Your request was saved, but its reference could not be retrieved.",
+      }, 502);
+    }
+
     const artworkHtml = quoteItems.map((item, index) => `
       <div style="margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid #ddd;">
         <h3>Artwork ${index + 1}: ${escapeHtml(item.title)}</h3>
@@ -100,6 +112,8 @@ export async function onRequestPost({ request, env }) {
 
     const emailHtml = `
       <h2>New Quote Request — Suspended Identity</h2>
+
+      <p><strong>Request reference:</strong> QR:${quoteRequestId}</p>
 
       <h3>Customer details</h3>
       <p><strong>Name:</strong> ${escapeHtml(details.name)}</p>
@@ -130,7 +144,7 @@ export async function onRequestPost({ request, env }) {
         from: "Suspended Identity <quotes@suspendedidentity.com>",
         to: [recipient],
         reply_to: details.email,
-        subject: "New Quote Request — Suspended Identity",
+        subject: `New Quote Request [QR:${quoteRequestId}] — Suspended Identity`,
         html: emailHtml,
       }),
     });

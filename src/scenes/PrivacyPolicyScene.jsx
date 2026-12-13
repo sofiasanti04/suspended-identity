@@ -128,14 +128,19 @@ export default function PrivacyPolicyScene({
             </h2>
 
             <p>
-              This website does not provide user accounts, registration
-              forms, newsletter subscriptions or online payment systems.
-            </p>
+  When submitting a quote request through this website,
+  visitors are asked to provide personal information
+  necessary to prepare an individual quotation.
+</p>
 
-            <p>
-              Personal information may be provided voluntarily when a
-              visitor chooses to contact the artist by email.
-            </p>
+<p>
+  This information may include full name, email address,
+  country, city, postal code, selected artworks and
+  requested print specifications. Additional notes may
+  also be provided voluntarily. Custom framing preferences
+  are collected only when a visitor selects a custom
+  framing option.
+</p>
           </section>
 
           <section>
@@ -152,15 +157,21 @@ export default function PrivacyPolicyScene({
             </h2>
 
             <p>
-              Information received by email may be used to:
-            </p>
+  Personal data submitted through the quote request form
+  is used for the following purposes:
+</p>
 
-            <ul>
-              <li>respond to enquiries;</li>
-              <li>discuss sculpture or photographic commissions;</li>
-              <li>respond to acquisition requests;</li>
-              <li>provide information requested by the visitor.</li>
-            </ul>
+<ul>
+  <li>to review the artworks selected by the visitor;</li>
+  <li>to prepare an individual quotation based on the
+      selected artworks and requested specifications;</li>
+  <li>to calculate shipping and packaging costs according
+      to the delivery destination;</li>
+  <li>to communicate with the visitor and send the
+      requested quotation by email;</li>
+  <li>to manage any subsequent discussion related to
+      the request.</li>
+</ul>
           </section>
 
           <section>
@@ -177,16 +188,28 @@ export default function PrivacyPolicyScene({
             </h2>
 
             <p>
-              When a visitor chooses to contact Sofia Santi through the
-              website, their email application is opened and the visitor
-              decides what information to send.
-            </p>
+  Quote requests are submitted directly through the website's
+  online form. By submitting a request, visitors provide their
+  contact details, shipping destination and information about
+  the artworks they have selected.
+</p>
 
-            <p>
-              Any personal information included in the email is processed
-              for the purpose of responding to the enquiry and managing
-              the related communication.
-            </p>
+<p>
+  Submitted information is securely stored using Supabase and
+  may be processed through Resend for the delivery of emails
+  related to the request.
+</p>
+
+<p>
+  Email communication is used to acknowledge the submission,
+  provide the individual quotation and manage any subsequent
+  correspondence concerning the request.
+</p>
+
+<p>
+  Visitors are not automatically subscribed to marketing
+  communications or newsletters by submitting a quote request.
+</p>
           </section>
 
           <section>
@@ -203,15 +226,21 @@ export default function PrivacyPolicyScene({
             </h2>
 
             <p>
-              This website does not use advertising cookies, profiling
-              cookies, analytics services or tracking technologies for
-              marketing purposes.
-            </p>
+  This website does not use advertising cookies, profiling
+  cookies or third-party analytics tools such as Google
+  Analytics, Meta Pixel or Google Tag Manager.
+</p>
 
-            <p>
-              The website may rely on technical services necessary for
-              hosting and delivering the website.
-            </p>
+<p>
+  Technical storage technologies may be used where strictly
+  necessary to ensure the proper functioning, security and
+  delivery of the website and its services.
+</p>
+
+<p>
+  No personal data is collected through advertising or
+  analytics tracking for marketing purposes.
+</p>
           </section>
 
           <section>
@@ -228,9 +257,14 @@ export default function PrivacyPolicyScene({
             </h2>
 
             <p>
-              The website is hosted and deployed using Vercel. The source
-              code is managed through GitHub.
-            </p>
+  The website is hosted and deployed using Cloudflare.
+  The source code is managed through GitHub.
+</p>
+
+<p>
+  Quote request information is stored using Supabase.
+  Resend is used to deliver emails related to quote requests.
+</p>
 
             <p>
               The website also provides a link to Instagram. When a visitor
@@ -253,11 +287,25 @@ export default function PrivacyPolicyScene({
             </h2>
 
             <p>
-              Personal data received through email is retained only for as
-              long as reasonably necessary to manage the relevant
-              communication or request, unless a longer retention period
-              is required by law.
-            </p>
+  Personal data submitted through the quote request form is
+  retained for as long as necessary to manage the request
+  and any related correspondence.
+</p>
+
+<p>
+  Where a quote request does not result in a purchase, the
+  related personal data is intended to be retained for up
+  to 12 months from the last contact, after which it will
+  be deleted, unless a longer retention period is required
+  by law or is necessary to establish, exercise or defend
+  legal claims.
+</p>
+
+<p>
+  Where a quote request results in a purchase, relevant
+  personal data may be retained for the periods required
+  by applicable tax and accounting laws.
+</p>
           </section>
 
           <section>
@@ -274,12 +322,25 @@ export default function PrivacyPolicyScene({
             </h2>
 
             <p>
-              Where applicable, users have the rights provided by
-              applicable data protection law, including the right to
-              request access, correction, deletion, restriction of
-              processing and, where applicable, data portability or
-              objection.
-            </p>
+  Under applicable data protection law, individuals may
+  have the right to request access to their personal data,
+  rectification of inaccurate data, erasure, restriction
+  of processing and, where applicable, data portability
+  or to object to certain processing activities.
+</p>
+
+<p>
+  Individuals also have the right to lodge a complaint
+  with the competent data protection supervisory authority.
+  In Italy, this is the Garante per la protezione dei dati
+  personali.
+</p>
+
+<p>
+  To exercise these rights or ask questions about the
+  processing of personal data, please contact:
+  sofiasantiphoto@gmail.com.
+</p>
           </section>
 
           <section>

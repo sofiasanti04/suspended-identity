@@ -1,10 +1,23 @@
 import { useState } from "react";
+import CommissionRequestScene from "./CommissionRequestScene";
 
 export default function CustomBustsScene({
   onReturn,
 }) {
   const [showMaterials, setShowMaterials] = useState(false);
   const [activeSection, setActiveSection] = useState("overview");
+const [showCommissionForm, setShowCommissionForm] = useState(false);
+
+
+if (showCommissionForm) {
+  return (
+    <CommissionRequestScene
+      commissionType={activeSection}
+      onReturn={() => setShowCommissionForm(false)}
+    />
+  );
+}
+
 
   return (
     <main
@@ -465,10 +478,7 @@ and a custom pedestal designed to complement the work.
           cursor: "pointer",
           letterSpacing: "0.2rem",
         }}
-        onClick={() =>
-          (window.location.href =
-           "mailto:sofiasantiphoto@gmail.com?subject=Display Sculpture Commission")
-        }
+        onClick={() => setShowCommissionForm(true)}
       >
         START A COMMISSION
       </button>
@@ -764,10 +774,7 @@ and a custom pedestal designed to complement the work.
           cursor: "pointer",
           letterSpacing: "0.2rem",
         }}
-        onClick={() =>
-          (window.location.href =
-            "mailto:sofiasantiphoto@gmail.com?subject=Wearable Sculpture Commission")
-        }
+        onClick={() => setShowCommissionForm(true)}
       >
         START A COMMISSION
       </button>
