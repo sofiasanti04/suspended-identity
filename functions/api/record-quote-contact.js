@@ -17,15 +17,17 @@ export async function onRequestPost({ request, env }) {
 
     const { quoteRequestId, contactedAt } = await request.json();
 
-    const uuidPattern =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const validId =
+  typeof quoteRequestId === "string" &&
+  /^\d+$/.test(quoteRequestId) &&
+  Number.isSafeInteger(Number(quoteRequestId)) &&
+  Number(quoteRequestId) > 0;
 
-    if (
-      typeof quoteRequestId !== "string" ||
-      !uuidPattern.test(quoteRequestId) ||
-      typeof contactedAt !== "string" ||
-      !Number.isFinite(Date.parse(contactedAt))
-    ) {
+if (
+  !validId ||
+  typeof contactedAt !== "string" ||
+  !Number.isFinite(Date.parse(contactedAt))
+) {
       return json({ success: false, message: "Invalid request data." }, 400);
     }
 
