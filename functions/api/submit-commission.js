@@ -215,7 +215,7 @@ export async function onRequestPost({ request, env }) {
         from: "Suspended Identity <quotes@suspendedidentity.com>",
         to: [recipient],
         reply_to: email,
-        subject: "New Commission Request — Suspended Identity",
+        subject: `New Commission Request [CR:${requestId}] — Suspended Identity`,
         html: emailHtml,
       }),
     });
