@@ -26,3 +26,10 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Cloudflare local development secrets
+.dev.vars
+.dev.vars.*
+
+# Cloudflare Wrangler local state
+.wrangler/
