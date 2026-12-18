@@ -67,10 +67,9 @@ export async function onRequestGet({ request, env }) {
     async function fetchCandidates(table) {
       const url = new URL(`${supabaseUrl}/rest/v1/${table}`);
 
-      const fields =
-        table === "commission_requests"
-          ? "id,request_status,created_at,last_contact_at,retention_exempt,attachments"
-          : "id,request_status,created_at,last_contact_at,retention_exempt";
+      const fields = table === "commission_requests"
+        ? "id,customer_name,commission_type,request_status,created_at,last_contact_at,retention_exempt,attachments"
+        : "id,customer_name,request_status,created_at,last_contact_at,retention_exempt";
 
       url.searchParams.set("select", fields);
       url.searchParams.set("retention_exempt", "eq.false");
@@ -101,7 +100,9 @@ export async function onRequestGet({ request, env }) {
 
     const quoteCandidates = quotes.map((row) => ({
       archive: "quote_requests",
-      request_id: row.id,
+      request_type: "Quote request",
+      request_id: String(row.id),
+      customer_name: row.customer_name,
       request_status: row.request_status,
       created_at: row.created_at,
       last_contact_at: row.last_contact_at,
@@ -111,7 +112,10 @@ export async function onRequestGet({ request, env }) {
 
     const commissionCandidates = commissions.map((row) => ({
       archive: "commission_requests",
-      request_id: row.id,
+      request_type: "Commission request",
+      commission_type: row.commission_type,
+      request_id: String(row.id),
+      customer_name: row.customer_name,
       request_status: row.request_status,
       created_at: row.created_at,
       last_contact_at: row.last_contact_at,

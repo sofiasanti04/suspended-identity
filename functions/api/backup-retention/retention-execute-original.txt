@@ -1,0 +1,369 @@
+
+const BUCKET = "commission-attachments";
+const RETENTION_MONTHS = 12;
+const MAX_REQUESTS_PER_RUN = 100;
+const CONFIRMATION_PHRASE = "CONFIRM_RETENTION_DELETION";
+
+const ALLOWED_TABLES = new Set([
+  "quote_requests",
+  "commission_requests",
+]);
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body, null, 2), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+
+function getCutoff() {
+  const now = new Date();
+  const year = now.getUTCFullYear() - RETENTION_MONTHS;
+  const lastDay = new Date(
+    Date.UTC(year, now.getUTCMonth() + 1, 0)
+  ).getUTCDate();
+
+  return new Date(Date.UTC(
+    year,
+    now.getUTCMonth(),
+    Math.min(now.getUTCDate(), lastDay),
+    now.getUTCHours(),
+    now.getUTCMinutes(),
+    now.getUTCSeconds(),
+    now.getUTCMilliseconds()
+  )).toISOString();
+}
+
+function isEligible(row, cutoff) {
+  if (row.retention_exempt !== false) return false;
+
+  if (["purchased", "accepted"].includes(row.request_status)) {
+    return false;
+  }
+
+  const reference = row.last_contact_at || row.created_at;
+
+  return Boolean(reference) &&
+    new Date(reference).getTime() < new Date(cutoff).getTime();
+}
+
+function validAttachmentPath(path, requestId) {
+  return (
+    typeof path === "string" &&
+    path.startsWith(`${requestId}/`) &&
+    !path.includes("..") &&
+    !path.startsWith("/") &&
+    !path.includes("\\")
+  );
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    const expectedSecret = env.QUOTE_CONTACT_SYNC_SECRET;
+    const receivedSecret = request.headers.get("Authorization");
+
+    if (!expectedSecret || receivedSecret !== `Bearer ${expectedSecret}`) {
+      return json({ success: false, message: "Unauthorized." }, 401);
+    }
+
+    const supabaseUrl = env.SUPABASE_URL?.replace(/\/$/, "");
+    const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+      return json({
+        success: false,
+        message: "Server configuration error.",
+      }, 500);
+    }
+
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return json({
+        success: false,
+        message: "Invalid JSON body.",
+      }, 400);
+    }
+
+    if (body.confirmation !== CONFIRMATION_PHRASE) {
+      return json({
+        success: false,
+        message: "Explicit confirmation is required.",
+      }, 400);
+    }
+
+    if (
+      !Array.isArray(body.candidates) ||
+      body.candidates.length === 0 ||
+      body.candidates.length > MAX_REQUESTS_PER_RUN
+    ) {
+      return json({
+        success: false,
+        message: "Provide between 1 and 100 previewed candidates.",
+      }, 400);
+    }
+
+    const seen = new Set();
+
+    for (const candidate of body.candidates) {
+      if (
+        !candidate ||
+        !ALLOWED_TABLES.has(candidate.archive) ||
+        typeof candidate.request_id !== "string" ||
+        !candidate.request_id.trim()
+      ) {
+        return json({
+          success: false,
+          message: "Invalid candidate format.",
+        }, 400);
+      }
+
+      const key = `${candidate.archive}:${candidate.request_id}`;
+
+      if (seen.has(key)) {
+        return json({
+          success: false,
+          message: "Duplicate candidates are not allowed.",
+        }, 400);
+      }
+
+      seen.add(key);
+    }
+
+    const cutoff = getCutoff();
+
+    const headers = {
+      apikey: supabaseKey,
+      Authorization: `Bearer ${supabaseKey}`,
+      "Content-Type": "application/json",
+    };
+
+    async function fetchCandidates(table) {
+      const url = new URL(`${supabaseUrl}/rest/v1/${table}`);
+
+      const fields = table === "commission_requests"
+        ? "id,request_status,created_at,last_contact_at,retention_exempt,attachments"
+        : "id,request_status,created_at,last_contact_at,retention_exempt";
+
+      url.searchParams.set("select", fields);
+      url.searchParams.set("retention_exempt", "eq.false");
+      url.searchParams.set("request_status", "not.in.(purchased,accepted)");
+      url.searchParams.set(
+        "or",
+        `(last_contact_at.lt.${cutoff},and(last_contact_at.is.null,created_at.lt.${cutoff}))`
+      );
+
+      const response = await fetch(url, { headers });
+
+      if (!response.ok) {
+        console.error(
+          `Candidate query failed for ${table}:`,
+          await response.text()
+        );
+        throw new Error("Could not verify retention candidates.");
+      }
+
+      return response.json();
+    }
+
+    const [quotes, commissions] = await Promise.all([
+      fetchCandidates("quote_requests"),
+      fetchCandidates("commission_requests"),
+    ]);
+
+    const currentRows = [
+      ...quotes.map((row) => ({
+        archive: "quote_requests",
+        row,
+      })),
+      ...commissions.map((row) => ({
+        archive: "commission_requests",
+        row,
+      })),
+    ];
+
+    const eligibleMap = new Map(
+      currentRows
+        .filter(({ row }) => isEligible(row, cutoff))
+        .map(({ archive, row }) => [
+          `${archive}:${row.id}`,
+          { archive, row },
+        ])
+    );
+
+    const eligible = body.candidates.map((candidate) =>
+      eligibleMap.get(`${candidate.archive}:${candidate.request_id}`)
+    );
+
+    if (eligible.some((item) => !item)) {
+      return json({
+        success: false,
+        message: "One or more candidates changed or are no longer eligible. Generate a new preview.",
+      }, 409);
+    }
+
+    const results = [];
+
+    for (const candidate of eligible) {
+      const { archive, row } = candidate;
+      const requestId = String(row.id);
+      let attachmentCount = 0;
+
+      if (archive === "commission_requests") {
+        const attachments = Array.isArray(row.attachments)
+          ? row.attachments
+          : [];
+
+        const paths = attachments.map((file) => file?.path);
+
+        if (paths.some((path) =>
+          !validAttachmentPath(path, requestId)
+        )) {
+          results.push({
+            archive,
+            request_id: requestId,
+            success: false,
+            message: "Invalid attachment path. Database record retained.",
+          });
+          continue;
+        }
+
+        if (paths.length > 0) {
+          const storageResponse = await fetch(
+            `${supabaseUrl}/storage/v1/object/${BUCKET}`,
+            {
+              method: "DELETE",
+              headers,
+              body: JSON.stringify({ prefixes: paths }),
+            }
+          );
+
+          if (!storageResponse.ok) {
+            console.error(
+              "Attachment deletion failed:",
+              await storageResponse.text()
+            );
+
+            results.push({
+              archive,
+              request_id: requestId,
+              success: false,
+              message: "Attachment deletion failed. Database record retained.",
+            });
+            continue;
+          }
+
+          attachmentCount = paths.length;
+        }
+      }
+
+      const deleteUrl = new URL(
+        `${supabaseUrl}/rest/v1/${archive}`
+      );
+
+      deleteUrl.searchParams.set("id", `eq.${requestId}`);
+      deleteUrl.searchParams.set("retention_exempt", "eq.false");
+      deleteUrl.searchParams.set(
+        "request_status",
+        "not.in.(purchased,accepted)"
+      );
+      deleteUrl.searchParams.set(
+        "or",
+        `(last_contact_at.lt.${cutoff},and(last_contact_at.is.null,created_at.lt.${cutoff}))`
+      );
+
+      const deleteResponse = await fetch(deleteUrl, {
+        method: "DELETE",
+        headers: {
+          ...headers,
+          Prefer: "return=representation",
+        },
+      });
+
+      if (!deleteResponse.ok) {
+        console.error(
+          `Database deletion failed for ${requestId}:`,
+          await deleteResponse.text()
+        );
+
+        results.push({
+          archive,
+          request_id: requestId,
+          success: false,
+          message: "Database deletion failed. Check attachment state manually.",
+        });
+        continue;
+      }
+
+      const deletedRows = await deleteResponse.json();
+
+      if (!Array.isArray(deletedRows) || deletedRows.length !== 1) {
+        results.push({
+          archive,
+          request_id: requestId,
+          success: false,
+          message: "Deletion was not confirmed. Check the record manually.",
+        });
+        continue;
+      }
+
+      const logResponse = await fetch(
+        `${supabaseUrl}/rest/v1/request_deletion_log`,
+        {
+          method: "POST",
+          headers: {
+            ...headers,
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            source_table: archive,
+            original_request_id: requestId,
+            retention_reference: row.last_contact_at || row.created_at,
+            deletion_reason: "12-month retention policy",
+            deleted_attachment_count: attachmentCount,
+          }),
+        }
+      );
+
+      if (!logResponse.ok) {
+        console.error(
+          `Deletion log failed for ${requestId}:`,
+          await logResponse.text()
+        );
+      }
+
+      results.push({
+        archive,
+        request_id: requestId,
+        success: true,
+        attachment_count: attachmentCount,
+        log_saved: logResponse.ok,
+      });
+    }
+
+    return json({
+      success: true,
+      mode: "execution",
+      cutoff,
+      processed: results.length,
+      deleted: results.filter((item) => item.success).length,
+      failed: results.filter((item) => !item.success).length,
+      log_failures: results.filter(
+        (item) => item.success && !item.log_saved
+      ).length,
+      results,
+    });
+
+  } catch (error) {
+    console.error("Retention execution error:", error);
+
+    return json({
+      success: false,
+      message: "Unable to execute retention process.",
+    }, 500);
+  }
+}
