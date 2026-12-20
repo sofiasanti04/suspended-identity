@@ -1,3 +1,6 @@
 name = "suspended-identity"
 compatibility_date = "2026-12-16"
 pages_build_output_dir = "./dist"
+[vars]
+SUPABASE_URL = "https://zxufdqugpihtjytdtipp.supabase.co"
+QUOTE_REQUEST_EMAIL = "sofiasantiphoto@gmail.com"
