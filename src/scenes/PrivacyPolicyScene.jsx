@@ -262,7 +262,7 @@ export default function PrivacyPolicyScene({ onReturn }) {
             </p>
           </section>
 
-          <section>
+                    <section>
             <h2 style={sectionStyle}>05 — COOKIES AND LOCAL STORAGE</h2>
 
             <p>
@@ -273,19 +273,36 @@ export default function PrivacyPolicyScene({ onReturn }) {
             </p>
 
             <p>
-              During the website checks carried out in December
-              2026, no cookies were detected for the pages tested.
-              Technical storage or similar technologies may
-              nevertheless be used where necessary for the proper
-              functioning, security and delivery of the website.
+              The website uses local storage, a browser storage
+              technology distinct from cookies, to remember
+              visitors' selected favourites and shopping cart
+              contents. This information is stored locally in
+              the visitor's browser to support these website
+              features and is not, through this storage mechanism
+              alone, transmitted to the website's servers.
             </p>
 
             <p>
-              If additional cookies or tracking technologies are
-              introduced in the future, this Privacy Policy will
-              be updated and any consent mechanism required by
-              applicable law will be provided before those
-              technologies are used.
+              Visitors can remove locally stored information
+              through their browser settings. Clearing this
+              information may remove saved favourites and cart
+              contents.
+            </p>
+
+            <p>
+              During website checks carried out in December
+              2026, no cookies were detected on the pages tested.
+              Technical storage or similar technologies may
+              nevertheless be used where necessary for the
+              proper functioning, security and delivery of
+              the website.
+            </p>
+
+            <p>
+              If additional cookies or tracking technologies
+              requiring consent are introduced in the future,
+              the appropriate information and consent mechanism
+              will be provided before they are used.
             </p>
           </section>
 
@@ -308,6 +325,14 @@ export default function PrivacyPolicyScene({ onReturn }) {
                 and software development management.
               </li>
               <li>
+                <strong>Google Fonts:</strong> delivery of website
+                fonts, including Cormorant Garamond. When fonts
+                are loaded from Google's servers, the visitor's
+                browser connects directly to Google and may
+                transmit technical information such as the IP
+                address and browser information.
+              </li>
+             <li>
                 <strong>Supabase:</strong> storage and management
                 of quote and commission request information,
                 including uploaded commission attachments.
